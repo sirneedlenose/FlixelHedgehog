@@ -1,0 +1,6 @@
+# stuff to ignore
+export/
+.vscode/
+
+# macOS system files, don't need
+.DS_Store

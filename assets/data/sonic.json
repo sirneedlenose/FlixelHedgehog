@@ -1,0 +1,53 @@
+{
+    "name": "sonic",
+    "character_type": "player",
+    "size": {
+        "width": 96,
+        "height": 96
+        },
+
+    "animations": [
+        {
+            "name":"idle",
+            "prefix_name":"sonic_idle",
+            "frame_rate": 24,
+            "looped": true,
+            "offset_x": 0,
+            "offset_y": 0,
+            "flipped": true
+        },
+
+        {
+            "name":"run",
+            "prefix_name":"sonic_run",
+            "frame_rate": 24,
+            "looped": true,
+            "offset_x": 0,
+            "offset_y": 0,
+            "flipped": true
+        },
+
+        {
+            "name":"up",
+            "prefix_name":"sonic_up",
+            "frame_rate": 24,
+            "looped": false,
+            "offset_x": 10,
+            "offset_y": 10,
+            "flipped": true
+        },
+        
+        {
+            "name":"down",
+            "prefix_name":"sonic_down",
+            "frame_rate": 24,
+            "looped": false,
+            "offset_x": 0,
+            "offset_y": 0,
+            "flipped": true
+        }
+    ],
+
+    "default_animation": "idle"
+
+}
