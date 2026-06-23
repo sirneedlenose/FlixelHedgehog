@@ -2,112 +2,169 @@ package;
 
 import flixel.FlxSprite;
 import flixel.graphics.frames.FlxAtlasFrames;
+import flixel.system.debug.watch.WatchEntry;
+import haxe.Exception;
 import haxe.Json;
-import openfl.utils.Assets;
+import haxe.ds.Either;
+import haxe.extern.EitherType;
+import haxe.macro.Compiler.NullSafetyMode;
+import openfl.Assets;
 
+enum abstract CharType(String) from String to String
+{
+	var PLAYER = "player";
+	var ENEMY = "enemy";
+}
 typedef AnimDetails = {
     var name:String;
-    var prefix_name:String;
-    var frameRate:Int;
-    var looped:Bool;
-    var offSets:Array<Int>;
-    var flipped:Bool;
+	var prefix:String;
+	var ?offsets_R:Array<Float>;
+	var ?offsets_L:Array<Float>;
+	var looped:Bool;
 
 }
 
-class Character extends FlxSprite
+abstract class Character extends FlxSprite
 {
-    private static final JSON_Path:String = "assets/data/";
+	private static final JSON_PATH:String = "assets/data/characters/";
 
-    private var characterName:String;
-    private var characterAnims:Map<String, AnimDetails>;
+	public var charName:String;
+	public var framerate:Int = 24;
+	public var charScale:Float = 0;
+	public var charflipX:Bool = false;
 
-    public function new(?posX:Float=0.0, ?posY:Float=0.0)
+	public var charType:CharType;
+
+	public var charAnims:Map<String, AnimDetails>;
+
+	private function new(?posX:Float = 0, ?posY:Float = 0)
     {
-        super(posX, posY);
-        characterAnims = new Map<String, AnimDetails>();
+		super(posX, posY);
+		this.charAnims = new Map<String, AnimDetails>();
     }
 
-    private function setAnims():Void
+	public function initializeCharacter():Void
+	{
+		if (charName == null || charName == "")
+		{
+			trace("Character name must be set before initializing this character.");
+			return;
+		}
+
+		readDataFile();
+	}
+	public function setAnims(charData:Dynamic):Void
     {
-        frames = FlxAtlasFrames.fromSparrow('assets/images/${characterName}.png', 'assets/data/${characterName}.xml');
-        for(animName in characterAnims.keys())
+		if (charName != charData.name)
         {
-            setAnim(animName);
-        }
+			trace('Character JSON File does not match this instance name\n');
+			trace('Character instance name: ${charName}');
+			trace('Character JSON name: ${charData.name}');
 
-    }
-    private function setAnim(animName:String):Void
-    {
-        var animDetails = characterAnims.get(animName);
-        if(animDetails != null)
-        {
-            animation.addByPrefix(animDetails.name, animDetails.prefix_name, animDetails.frameRate, animDetails.looped);
-            frames.addFramesOffsetByPrefix(animDetails.prefix_name, animDetails.offSets[0], animDetails.offSets[1]);
+			return;
+		}
+		try
+		{
+			frames = FlxAtlasFrames.fromSparrow('${charData.assetPath}.png', '${charData.assetPath}.xml');
+			var animations:Array<Dynamic> = charData.animations;
+
+			for (anim in animations)
+			{
+				var animDetails:AnimDetails = {
+					name: anim.name,
+					prefix: anim.prefix != null ? anim.prefix : anim.prefix_name,
+					offsets_R: anim.offsets_RIGHT != null ? anim.offsets_RIGHT : [0,0],
+					offsets_L: anim.offsets_LEFT != null ? anim.offsets_LEFT : [0,0],
+					looped: anim.looped == true || anim.looped == "true"
+				};
+
+				trace(animDetails,'/n');
+
+				animation.addByPrefix(animDetails.name, animDetails.prefix, framerate, animDetails.looped);
+				charAnims.set(animDetails.name, animDetails);
+			}
+		}
+		catch (e:Exception)
+		{
+			trace('Error creating animations for ${charData.name}: ${e.message}');
+			return;
         }
     }
 
-    public function playAnim(animName:String):Void
+	public function playAnim(?animName:String):Void
     {
+		if (animName == null)
+		{
+			trace('Unknown Animation : ${animName}');
+			return;
+		}
         try{
-            var animDetails = characterAnims.get(animName);
-            this.updateHitbox();
-            animation.play(animName,false,false);
-        } catch(e:Dynamic)
-        {
-            trace("Error playing animation " + animName + ": " + e);
+			var animDetails:AnimDetails = charAnims.get(animName);
+			if (animDetails == null)
+			{
+				trace('Animation not loaded for ${charName}: ${animName}');
+				return;
+			}
+
+			animation.play(animDetails.name, false, false);
+
+			if (charScale != 0)
+				setGraphicSize((frameWidth * charScale), (frameHeight * charScale));
+
+			if (animDetails.offsets_R != null || animDetails.offsets_L != null)
+			{
+				switch (this.facing)
+				{
+					case RIGHT:
+						offset.set(animDetails.offsets_R[0], animDetails.offsets_R[1]);
+					case LEFT:
+						offset.set(-(animDetails.offsets_L[0]), animDetails.offsets_L[1]);
+
+					default:
+						// pass (ignore)
+				}
+			}
+		}
+		catch (e:Exception)
+		{
+			trace('Error playing animation ${animName}: ${e.message}');
+			return;
         }
 
     }
 
-    public static function atlasJSON(charName:String):Player
+	private function readDataFile():Void
     {
-        var jsonPath = JSON_Path + charName + ".json";
+		var charJsonPath:String = '${JSON_PATH}${charName}.json';
 
-        try{
-            trace("Loading JSON from: " + jsonPath+"\n");
-            var jsonData = Json.parse(Assets.getText(jsonPath));
-            return createPlayer(jsonData);
+		try
+		{
+			var jsonData:Dynamic = Json.parse(Assets.getText(charJsonPath));
+			charScale = jsonData.scale;
+			
+			if(jsonData.flipX)
+			{
+				setFacingFlip(LEFT,true,false);
+				setFacingFlip(RIGHT,false,false);
+			}
             
+			switch (jsonData.start_facing)
+			{
+				case "left":
+					this.facing = LEFT;
 
-        } catch(e:Dynamic)
-        {
-            trace("Error loading JSON for " + charName + ": " + e);
-            return null;
+				case "right":
+					this.facing = RIGHT;
+			}
+
+			setAnims(jsonData);
+
+		}
+		catch (e:Exception)
+		{
+			trace('Error reading JSON File: ${e.message}');
+			return;
         }
 
-
-    }
-
-    private static function createPlayer(jsonData:Dynamic):Player
-    {
-        var player = new Player(0,0);
-        player.characterName = jsonData.name;
-        player.width = jsonData.size.width;
-        player.height = jsonData.size.height;
-        player.updateHitbox();
-        player.antialiasing = true;
-        player.frames = FlxAtlasFrames.fromSparrow('assets/images/${jsonData.name}.png', 'assets/data/${jsonData.name}.xml');
-        //player.screenCenter(); // just for testing
-
-        var animations:Array<Dynamic> = jsonData.animations;
-
-        // Load animations from JSON
-        for(anim in animations)
-        {
-            var animDetails:AnimDetails = {
-                name: anim.name,
-                prefix_name: anim.prefix_name,
-                frameRate: anim.frame_rate,
-                looped: anim.looped,
-                offSets: [anim.offset_x, anim.offset_y],
-                flipped: anim.flipped
-            };
-
-            player.characterAnims.set(animDetails.name, animDetails);
-            player.setAnims();
-        }
-
-        return player;
     }
 }

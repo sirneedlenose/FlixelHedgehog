@@ -18,7 +18,7 @@ class Main extends Sprite
 	private static var game_instance:Main;
 
 	private final fmt:TextFormat = new TextFormat();
-	private final fmt_font:Font = Assets.getFont("assets/fonts/Sonic Advanced 3.ttf");
+	private final fmt_font:Font = Assets.getFont("assets/fonts/SA3.ttf");
 
 	private static var memoryUsageText:TextField;
 	private static var peakMemoryText:TextField;

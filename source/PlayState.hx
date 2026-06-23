@@ -12,7 +12,9 @@ class PlayState extends FlxState
 	override public function create()
 	{
 		super.create();
-		player = Character.atlasJSON(playerName);
+
+		player = new Player(0,0,'sonic');
+
 		if(player == null)
 		{
 			var errorTest:FlxText = new FlxText(0, 0, FlxG.width, "Error: Player not found");
@@ -24,7 +26,8 @@ class PlayState extends FlxState
 				trace("Player loaded successfully: " + playerName);
 				player.ignoreDrawDebug = false;
 			#end
-			player.screenCenter();
+
+			player.screenCenter(); // for testing purposes
 			add(player);
 			
 		}
@@ -33,6 +36,11 @@ class PlayState extends FlxState
 	override public function update(elapsed:Float)
 	{
 		super.update(elapsed);
+
+		if(FlxG.keys.justPressed.TAB)
+		{
+			FlxG.resetState();
+		}
 
 	}
 }

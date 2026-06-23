@@ -1,0 +1,44 @@
+{
+    "name": "sonic",
+    "character_type": "player",
+    "start_facing": "right",
+    "assetPath": "assets/images/characters/sonic",
+    "framerate": 24,
+    "scale": 0.7,
+    "flipX": true,
+
+    "animations": [
+        {
+            "name": "idle",
+            "prefix": "sonic_idle",
+            "looped": true
+            
+        },
+
+        {
+            "name": "run",
+            "prefix":"sonic_run",
+            "offsets_RIGHT": [0,-20],
+            "offsets_LEFT": [0, -20],
+            "looped": true
+    
+        },
+
+        {
+            "name":"up",
+            "prefix_name":"sonic_up",
+            "offsets_RIGHT": [-11.5,10],
+            "offsets_LEFT": [-20.5,10],
+            "looped": false
+            
+        },
+        
+        {
+            "name":"down",
+            "prefix_name":"sonic_down",
+            "offsets_RIGHT": [0,5],
+            "offsets_LEFT": [0,5],
+            "looped": false
+        }
+    ]
+}
