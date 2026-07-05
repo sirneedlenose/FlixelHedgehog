@@ -1,5 +1,9 @@
 package;
 
+import characters.Player;
+
+
+
 class Sonic extends Player
 {
     public function new(?posX:Float=0,?posY:Float=0)

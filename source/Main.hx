@@ -72,7 +72,11 @@ class Main extends Sprite
 
 		addEventListener(Event.ENTER_FRAME, updateStats);
 
-		addChild(new FlxGame(0, 0, PlayState, Std.int(stage.frameRate), Std.int(stage.frameRate),false));
+		#if charDebug
+			addChild(new FlxGame(0, 0, CharDebugState, Std.int(stage.frameRate), Std.int(stage.frameRate),true));
+		#else
+			addChild(new FlxGame(0, 0, PlayState, Std.int(stage.frameRate), Std.int(stage.frameRate),false));
+		#end
 		addChild(fpsUsageText);
 		addChild(memoryUsageText);
 		addChild(peakMemoryText);
