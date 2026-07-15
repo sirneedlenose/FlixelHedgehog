@@ -63,6 +63,8 @@ class Main extends Sprite
 		lastFpsSampleTime = Lib.getTimer();
 
 		FlxG.autoPause = false;
+		//FlxG.mouse.visible = false;
+		
 
 		stage.window.title = "Flixel Hedgehog";
 
@@ -77,6 +79,7 @@ class Main extends Sprite
 		#else
 			addChild(new FlxGame(0, 0, PlayState, Std.int(stage.frameRate), Std.int(stage.frameRate),false));
 		#end
+
 		addChild(fpsUsageText);
 		addChild(memoryUsageText);
 		addChild(peakMemoryText);

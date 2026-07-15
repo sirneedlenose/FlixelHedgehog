@@ -11,25 +11,74 @@
         {
             "name": "idle",
             "prefix": "sonic_idle",
-            "looped": true
-            
+            "looped": true,
+            "hitboxes": [
+                {
+                    "width": 20,
+                    "height": 20,
+                    "positions": [10,15],
+                    "type": "collision",
+                    "shape": "rectangle"
+                },
+                
+                {
+                    "width": 20,
+                    "height": 20,
+                    "positions": [10,15],
+                    "type": "hurt",
+                    "shape": "rectangle"
+                }
+            ]
         },
 
         {
             "name": "run",
             "prefix":"sonic_run",
-            "offsets_RIGHT": [0,-20],
-            "offsets_LEFT": [0, -20],
-            "looped": true
-    
+            "offsets_RIGHT": [0,-15],
+            "offsets_LEFT": [0, -15],
+            "looped": true,
+            "hitboxes": [
+                {
+                    "width": 20,
+                    "height": 20,
+                    "positions": [10,15],
+                    "type": "collision",
+                    "shape": "rectangle"
+                },
+                
+                {
+                    "width": 20,
+                    "height": 20,
+                    "positions": [10,15],
+                    "type": "hurt",
+                    "shape": "rectangle"
+                }
+            ]
         },
 
         {
             "name":"up",
             "prefix_name":"sonic_up",
             "offsets_RIGHT": [-11.5,10],
-            "offsets_LEFT": [-20.5,10],
-            "looped": false
+            "offsets_LEFT": [25.5,10],
+            "looped": false,
+            "hitboxes": [
+                {
+                    "width": 20,
+                    "height": 20,
+                    "positions": [15,15],
+                    "type": "collision",
+                    "shape": "rectangle"
+                },
+                
+                {
+                    "width": 20,
+                    "height": 20,
+                    "positions": [10,15],
+                    "type": "hurt",
+                    "shape": "rectangle"
+                }
+            ]
             
         },
         
@@ -38,7 +87,24 @@
             "prefix_name":"sonic_down",
             "offsets_RIGHT": [0,5],
             "offsets_LEFT": [0,5],
-            "looped": false
+            "looped": false,
+            "hitboxes": [
+                {
+                    "width": 20,
+                    "height": 20,
+                    "positions": [10,15],
+                    "type": "collision",
+                    "shape": "rectangle"
+                },
+                
+                {
+                    "width": 20,
+                    "height": 20,
+                    "positions": [10,15],
+                    "type": "hurt",
+                    "shape": "rectangle"
+                }
+            ]
         }
     ]
 }

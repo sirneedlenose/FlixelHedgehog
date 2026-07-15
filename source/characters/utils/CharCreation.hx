@@ -1,12 +1,21 @@
 package characters.utils;
 
+import characters.Character;
 import characters.utils.CharDetails;
+import characters.utils.HitBoxController.HitBoxDetails;
+import characters.utils.HitBoxController.Shape;
 import flixel.FlxObject;
 import flixel.FlxSprite;
 import flixel.graphics.frames.FlxAtlasFrames;
 import haxe.Exception;
 import haxe.Json;
 import openfl.utils.Assets;
+
+enum abstract CharHitBoxes(String) from String to String
+{
+	var COLLISION = "collision";
+	var HURT = "hurt";
+}
 
 class CharCreation
 {
@@ -25,6 +34,20 @@ class CharCreation
 
         return Json.parse(rawJson);
     }
+
+	private static function parseHitBoxShape(value:Dynamic):Shape
+	{
+		if (value == null)
+			return RECTANGLE;
+
+		var normalizedValue = Std.string(value).toLowerCase();
+
+		return switch (normalizedValue)
+		{
+			case "circle": CIRCLE;
+			default: RECTANGLE;
+		};
+	}
 
     public static function parseAnimationDetails(charName:String):Map<String,AnimDetails>
     {
@@ -77,4 +100,56 @@ class CharCreation
             return null;
         }
     }
+	public static function parseHitBoxes(character:Character, ?type:CharHitBoxes = COLLISION):HitBoxController
+	{
+		var newController:HitBoxController;
+
+		switch (type)
+		{
+			case COLLISION:
+				newController = new HitBoxController(character, COLLISIONBOX);
+
+			case HURT:
+				newController = new HitBoxController(character, HURTBOX);
+		}
+
+		try
+		{
+			var data = getCharacterData(character.name);
+			var animations:Array<Dynamic> = data.animations;
+
+			for (anim in animations)
+			{
+				var hitboxes:Array<Dynamic> = anim.hitboxes;
+
+				if (hitboxes == null)
+					continue;
+
+				for (hitbox in hitboxes)
+				{
+					if (hitbox.type != type)
+						continue;
+
+					var details:HitBoxDetails = {
+						name: anim.name,
+						width: hitbox.width,
+						height: hitbox.height,
+						positions: hitbox.positions != null ? cast hitbox.positions : [0, 0],
+						shape: parseHitBoxShape(hitbox.shape)
+					};
+
+					newController.addNewByDetails(details);
+					break;
+				}
+			}
+
+			return newController;
+		}
+		catch (e:Exception)
+		{
+			trace('Error parsing hit box details for ${character.name}');
+			trace('${e}');
+			return newController;
+		}
+	}
 }

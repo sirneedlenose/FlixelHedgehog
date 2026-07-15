@@ -1,15 +1,15 @@
 package;
 
-import flixel.addons.display.FlxGridOverlay;
-import flixel.FlxSprite;
-import flixel.util.FlxColor;
-import flixel.group.FlxSpriteGroup;
-import flixel.group.FlxGroup.FlxTypedGroup;
-import haxe.Exception;
-import flixel.FlxG;
-import flixel.text.FlxText;
-import flixel.FlxState;
 import characters.Character;
+import flixel.FlxG;
+import flixel.FlxSprite;
+import flixel.FlxState;
+import flixel.addons.display.FlxGridOverlay;
+import flixel.group.FlxGroup.FlxTypedGroup;
+import flixel.group.FlxSpriteGroup;
+import flixel.text.FlxText;
+import flixel.util.FlxColor;
+import haxe.Exception;
 
 
 class CharDebugState extends FlxState
@@ -25,6 +25,12 @@ class CharDebugState extends FlxState
     private var offsets_RIGHT:FlxText;
     private var offsets_LEFT:FlxText;
 
+	private var collisionBoxOffsets:FlxText;
+	private var c_offsets:FlxText;
+
+	private var hurtBoxOffsets:FlxText;
+	private var h_offsets:FlxText;
+
     public override function create() {
         super.create();
 
@@ -34,10 +40,11 @@ class CharDebugState extends FlxState
 
         daPlayer = newPlayer;
 
-        playerState = new FlxText(0,10,0,"UNKOWN",24);
+		playerState = new FlxText(0, 10, 0, "UNKNOWN", 24);
         playerState.font = AssetPaths.SA3__ttf;
         playerState.alignment = RIGHT;
         playerState.underline = true;
+		playerState.color = FlxColor.BLUE;
         playerState.x = FlxG.width - playerState.width - 5;
 
         playerOffsets = new FlxSpriteGroup();
@@ -45,6 +52,12 @@ class CharDebugState extends FlxState
         titleOffset = new FlxText(0,0,0,"OFFSETS",24);
         offsets_RIGHT = new FlxText(0,35,0,"RIGHT: ",12);
         offsets_LEFT = new FlxText(0,offsets_RIGHT.y + 20,0,"LEFT: ",12);
+
+		collisionBoxOffsets = new FlxText(0, offsets_LEFT.y + 40, 0, "COLLISONBOXES", 24);
+		c_offsets = new FlxText(0, collisionBoxOffsets.y + 35, 0, "POS:", 12);
+
+		hurtBoxOffsets = new FlxText(0, c_offsets.y + 40, 0, "HURTBOXES", 24);
+		h_offsets = new FlxText(0, hurtBoxOffsets.y + 35, 0, "POS: ", 12);
 
         titleOffset.alignment = LEFT;
         offsets_RIGHT.alignment = LEFT;
@@ -55,21 +68,40 @@ class CharDebugState extends FlxState
         offsets_LEFT.color = FlxColor.GREEN;
 
         titleOffset.font = AssetPaths.SA3__ttf;
-        // offsets_RIGHT.font = AssetPaths.SA3__ttf;
-        // offsets_LEFT.font = AssetPaths.SA3__ttf;
+		collisionBoxOffsets.color = FlxColor.YELLOW;
+		c_offsets.color = FlxColor.YELLOW;
+		collisionBoxOffsets.font = AssetPaths.SA3__ttf;
+
+		hurtBoxOffsets.color = FlxColor.PURPLE;
+		h_offsets.color = FlxColor.PURPLE;
+		hurtBoxOffsets.font = AssetPaths.SA3__ttf;
 
         playerOffsets.add(titleOffset);
         playerOffsets.add(offsets_RIGHT);
         playerOffsets.add(offsets_LEFT);
 
+		playerOffsets.add(collisionBoxOffsets);
+		playerOffsets.add(c_offsets);
+
+		playerOffsets.add(hurtBoxOffsets);
+		playerOffsets.add(h_offsets);
+
+
         playerOffsets.x = 10;
-        playerOffsets.y = FlxG.height - playerOffsets.height - 30;
+		playerOffsets.y = FlxG.height - playerOffsets.height - 50;
+
+		daPlayer.collisionBoxes.visible = true;
+		daPlayer.hurtBoxes.visible = true;
 
         daPlayer.screenCenter();
+        //daPlayer.collisionBoxes.currentBox.screenCenter();
+        //daPlayer.hurtBoxes.currentBox.screenCenter();
 
         add(background);
 
         add(daPlayer);
+		add(daPlayer.collisionBoxes.currentBox);
+		add(daPlayer.hurtBoxes.currentBox);
         add(playerState);
         add(playerOffsets);
 
@@ -91,6 +123,7 @@ class CharDebugState extends FlxState
 
         updateState();
         updateOffsets();
+		updateHitBoxOffsets();
     }
 
     private function updateState():Void
@@ -122,4 +155,22 @@ class CharDebugState extends FlxState
             
         }
     }
+	private function updateHitBoxOffsets():Void
+	{
+		try
+		{
+			var state = daPlayer.currState;
+			var colPos = daPlayer.collisionBoxes.boxPosition;
+			var hurtPos = daPlayer.hurtBoxes.boxPosition;
+
+			c_offsets.text = "POS: " + Std.string(colPos);
+			h_offsets.text = "POS: " + Std.string(hurtPos);
+		}
+		catch (e:Exception)
+		{
+			trace('Error getting player hitboxes offsets\t${e.message}\n');
+			c_offsets.text = "NONE";
+			h_offsets.text = "NONE";
+		}
+	}
 }

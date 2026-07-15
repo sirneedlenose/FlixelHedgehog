@@ -1,8 +1,9 @@
 package characters;
 
+import flixel.group.FlxSpriteContainer;
 import characters.utils.CharCreation;
 import characters.utils.CharDetails;
-import characters.utils.Sensors;
+import characters.utils.HitBoxController;
 import flixel.FlxObject;
 import flixel.FlxSprite;
 import flixel.graphics.frames.FlxAtlasFrames;
@@ -16,25 +17,26 @@ import haxe.Json;
  */
 abstract class Character extends FlxSprite
 {
+	public var name:String;
     public var details:BaseDetails;
     public var charAnims:Map<String,AnimDetails>;
-    public var charCollisonBoxes:Map<String,Sensors>;
-    public var charHurtBoxes:Map<String,Sensors>;
-
-    public var currCollisionBox:FlxSprite;
-    public var currHurtBox:FlxSprite;
+	public var collisionBoxes:HitBoxController;
+	public var hurtBoxes:HitBoxController;
 
     function new(?posX:Float=0.0,?posY:Float=0.0,?charName='sonic')
     {
         super(posX,posY);
 
+		name = charName;
+
         details = CharCreation.parseBaseDetails(charName);
-        trace(details);
+        //trace(details);
 
         charAnims = CharCreation.parseAnimationDetails(charName);
-        trace(charAnims);
-        //charCollisonBoxes = CharCreation.parseCollisionBoxes(charName);
-        //charHurtBoxes = CharCreation.parseHurtBoxes(charName);
+        //trace(charAnims);
+
+		collisionBoxes = CharCreation.parseHitBoxes(this, COLLISION);
+		hurtBoxes = CharCreation.parseHitBoxes(this, HURT);
 
         setCharacter();
 
@@ -89,12 +91,21 @@ abstract class Character extends FlxSprite
                     offset.set(offsetsL[0],offsetsL[1]);
                 case RIGHT:
                     offset.set(offsetsR[0],offsetsR[1]);
-                default:
-                        
+				default:   
             }
+
+			collisionBoxes.applyBox(animName);
+			hurtBoxes.applyBox(animName);
 
         }catch(e:Exception){
             trace('Error playing animation ${animName}: ${e}');
         }
     }
+	public override function update(elpased:Float):Void
+	{
+		super.update(elpased);
+
+		collisionBoxes.sync();
+		hurtBoxes.sync();
+	}
 }
