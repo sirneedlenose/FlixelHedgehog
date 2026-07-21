@@ -22,8 +22,7 @@ class CharDebugState extends FlxState
     private var playerOffsets:FlxSpriteGroup;
 
     private var titleOffset:FlxText;
-    private var offsets_RIGHT:FlxText;
-    private var offsets_LEFT:FlxText;
+    private var offsetsPOS:FlxText;
 
 	private var collisionBoxOffsets:FlxText;
 	private var c_offsets:FlxText;
@@ -50,22 +49,19 @@ class CharDebugState extends FlxState
         playerOffsets = new FlxSpriteGroup();
 
         titleOffset = new FlxText(0,0,0,"OFFSETS",24);
-        offsets_RIGHT = new FlxText(0,35,0,"RIGHT: ",12);
-        offsets_LEFT = new FlxText(0,offsets_RIGHT.y + 20,0,"LEFT: ",12);
+        offsetsPOS = new FlxText(0,35,0,"POS: ",12);
 
-		collisionBoxOffsets = new FlxText(0, offsets_LEFT.y + 40, 0, "COLLISONBOXES", 24);
+		collisionBoxOffsets = new FlxText(0, offsetsPOS.y + 40, 0, "COLLISONBOXES", 24);
 		c_offsets = new FlxText(0, collisionBoxOffsets.y + 35, 0, "POS:", 12);
 
 		hurtBoxOffsets = new FlxText(0, c_offsets.y + 40, 0, "HURTBOXES", 24);
 		h_offsets = new FlxText(0, hurtBoxOffsets.y + 35, 0, "POS: ", 12);
 
         titleOffset.alignment = LEFT;
-        offsets_RIGHT.alignment = LEFT;
-        offsets_LEFT.alignment = LEFT;
+        offsetsPOS.alignment = LEFT;
 
         titleOffset.color = FlxColor.GREEN;
-        offsets_RIGHT.color = FlxColor.GREEN;
-        offsets_LEFT.color = FlxColor.GREEN;
+        offsetsPOS.color = FlxColor.GREEN;
 
         titleOffset.font = AssetPaths.SA3__ttf;
 		collisionBoxOffsets.color = FlxColor.YELLOW;
@@ -77,8 +73,7 @@ class CharDebugState extends FlxState
 		hurtBoxOffsets.font = AssetPaths.SA3__ttf;
 
         playerOffsets.add(titleOffset);
-        playerOffsets.add(offsets_RIGHT);
-        playerOffsets.add(offsets_LEFT);
+        playerOffsets.add(offsetsPOS);
 
 		playerOffsets.add(collisionBoxOffsets);
 		playerOffsets.add(c_offsets);
@@ -90,8 +85,9 @@ class CharDebugState extends FlxState
         playerOffsets.x = 10;
 		playerOffsets.y = FlxG.height - playerOffsets.height - 50;
 
-		daPlayer.collisionBoxes.visible = true;
-		daPlayer.hurtBoxes.visible = true;
+		daPlayer.collisionController.visible = true;
+		daPlayer.hurtController.visible = true;
+        daPlayer.displaySprite(daPlayer.currState);
 
         daPlayer.screenCenter();
         //daPlayer.collisionBoxes.currentBox.screenCenter();
@@ -100,10 +96,13 @@ class CharDebugState extends FlxState
         add(background);
 
         add(daPlayer);
-		add(daPlayer.collisionBoxes.currentBox);
-		add(daPlayer.hurtBoxes.currentBox);
         add(playerState);
         add(playerOffsets);
+
+        #if debug
+            FlxG.debugger.visible = true;
+            FlxG.debugger.drawDebug = true;
+        #end
 
     }
 
@@ -142,16 +141,13 @@ class CharDebugState extends FlxState
     {
         try{
             var state = daPlayer.currState;
-            var O_R = daPlayer.charAnims.get(state).offsets_R;
-            var O_L = daPlayer.charAnims.get(state).offsets_L;
+            var offsets = daPlayer.charOffsets;
 
-            offsets_RIGHT.text = "RIGHT: " + Std.string(O_R);
-            offsets_LEFT.text = "LEFT: " + Std.string(O_L);
+            offsetsPOS.text = "POS: " + Std.string(offsets);
 
         }catch(e:Exception){
             trace('Error getting player offsets\t${e.message}\n');
-            offsets_RIGHT.text = "NONE";
-            offsets_LEFT.text = "NONE";
+            offsetsPOS.text = "NONE";
             
         }
     }
@@ -159,9 +155,10 @@ class CharDebugState extends FlxState
 	{
 		try
 		{
-			var state = daPlayer.currState;
-			var colPos = daPlayer.collisionBoxes.boxPosition;
-			var hurtPos = daPlayer.hurtBoxes.boxPosition;
+			var colPos = daPlayer.collisionController.boxPosition;
+			var hurtPos = daPlayer.hurtController.boxPosition;
+
+            //trace(colPos);
 
 			c_offsets.text = "POS: " + Std.string(colPos);
 			h_offsets.text = "POS: " + Std.string(hurtPos);

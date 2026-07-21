@@ -1,7 +1,7 @@
 package characters;
 
 import flixel.group.FlxSpriteContainer;
-import characters.utils.CharCreation;
+import characters.utils.CharParser;
 import characters.utils.CharDetails;
 import characters.utils.HitBoxController;
 import flixel.FlxObject;
@@ -15,29 +15,23 @@ import haxe.Json;
  * Base Character Class for Players and Enemies, extended from FlxSprite.
  * **NOTE** This Class can not be instainted by itself, it is a super class for both players and enemies
  */
-abstract class Character extends FlxSprite
+class Character extends FlxSprite
 {
 	public var name:String;
     public var details:BaseDetails;
     public var charAnims:Map<String,AnimDetails>;
-	public var collisionBoxes:HitBoxController;
-	public var hurtBoxes:HitBoxController;
 
-    function new(?posX:Float=0.0,?posY:Float=0.0,?charName='sonic')
+    public function new(?posX:Float=0.0,?posY:Float=0.0,?charName='sonic')
     {
         super(posX,posY);
 
 		name = charName;
 
-        details = CharCreation.parseBaseDetails(charName);
+        details = CharParser.parseBaseDetails(charName);
         //trace(details);
 
-        charAnims = CharCreation.parseAnimationDetails(charName);
+        charAnims = CharParser.parseAnimationDetails(charName);
         //trace(charAnims);
-
-		collisionBoxes = CharCreation.parseHitBoxes(this, COLLISION);
-		hurtBoxes = CharCreation.parseHitBoxes(this, HURT);
-
         setCharacter();
 
     }
@@ -94,9 +88,6 @@ abstract class Character extends FlxSprite
 				default:   
             }
 
-			collisionBoxes.applyBox(animName);
-			hurtBoxes.applyBox(animName);
-
         }catch(e:Exception){
             trace('Error playing animation ${animName}: ${e}');
         }
@@ -104,8 +95,5 @@ abstract class Character extends FlxSprite
 	public override function update(elpased:Float):Void
 	{
 		super.update(elpased);
-
-		collisionBoxes.sync();
-		hurtBoxes.sync();
 	}
 }

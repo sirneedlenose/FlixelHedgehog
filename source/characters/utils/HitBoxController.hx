@@ -1,9 +1,6 @@
 package characters.utils;
 
-import flixel.FlxBasic;
-import flixel.FlxSprite;
-import flixel.util.FlxColor;
-import flixel.util.FlxSpriteUtil;
+import haxe.Exception;
 
 /**
  * Shapes for hit boxes to be drawn.
@@ -19,18 +16,19 @@ enum Shape
  */
 enum abstract HitBoxType(Int) from Int to Int
 {
-    var COLLISIONBOX = 0xeaff00;
-    var ATTACKBOX = 0x0022ff;
-    var HURTBOX = 0xff00bb;
-    var PROJECTILE = 0xfb3a00;
+    var COLLISIONBOX = 0xffeaff00;
+    var ATTACKBOX = 0xff0022ff;
+    var HURTBOX = 0xffff00bb;
+    var PROJECTILE = 0xfffb3a00;
 }
 
 /**
  * Typedef that contains hitbox information to update the hitbox.
- * + `name`: name of the hitbox configuration.
- * + `width`: width of the hitbox.
- * + `height`: height of the hitbox.
- * + `positions`: x and y coordinates of the hitbox [**NOTE** Default is [0,0]].
+ * + `name:String`: name of the hitbox configuration.
+ * + `width:Int`: width of the hitbox.
+ * + `height:Int`: height of the hitbox.
+ * + `positions:Array<Float>`: x and y coordinates of the hitbox [**NOTE** Default is [0,0]].
+ * + `shape:Shape`: the shape the hitbox will be drawn as [**NOTE** Default is `Shape.RECTANGLE`].
  */
 typedef HitBoxDetails ={
     var name:String;
@@ -39,84 +37,6 @@ typedef HitBoxDetails ={
     var ?positions:Array<Float>;
     var ?shape:Shape;
 }
-/**
- * Helper structure class for HitBoxController. Cannot be called outside of module. 
- * Contains its own logic that will be called from HitBoxController
- */
-private class HitBox extends FlxSprite
-{
-    public var boxWidth:Int;
-    public var boxHeight:Int;
-    public var lineThickness:Float = 3;
-    public var positions:Array<Float>;
-
-    public var type:HitBoxType = COLLISIONBOX;
-    public var shape:Shape = RECTANGLE;
-
-    public function new()
-    {
-        super();
-        visible = false;
-    }
-
-    private function resetGraphic():Void
-    {
-        var colorType:FlxColor = cast type;
-
-        var thicknessValue = Math.ceil(lineThickness);
-        var graphicWidth = Std.int(Math.max(1, boxWidth + (thicknessValue * 2)));
-        var graphicHeight = Std.int(Math.max(1, boxHeight + (thicknessValue * 2)));
-        var drawX = thicknessValue;
-        var drawY = thicknessValue;
-
-        makeGraphic(graphicWidth, graphicHeight, FlxColor.TRANSPARENT, true);
-
-        switch(shape)
-        {
-            case RECTANGLE:
-                FlxSpriteUtil.drawRect(
-                    this,
-                    drawX,
-                    drawY,
-                    boxWidth,
-                    boxHeight,
-                    FlxColor.TRANSPARENT,
-                    {thickness: lineThickness, color: colorType}
-                );
-            
-            case CIRCLE:
-                FlxSpriteUtil.drawCircle(
-                    this,
-                    drawX + (boxWidth / 2),
-                    drawY + (boxHeight / 2),
-                    Math.min(boxWidth,boxHeight) / 2,
-                    FlxColor.TRANSPARENT,
-                    {thickness: lineThickness, color: colorType}
-                );
-        }
-    }
-
-    private function setBox(character:Character):Void
-    {
-        x = character.x + positions[0];
-        y = character.y + positions[1];
-
-    }
-
-    public function apply(details:HitBoxDetails, character:Character):Void
-    {
-        boxWidth = details.width;
-        boxHeight = details.height;
-
-        positions = details.positions != null ? details.positions : [0,0];
-        shape = details.shape != null ? details.shape : RECTANGLE;
-
-        resetGraphic();
-        setBox(character);
-    }
-    
-}
-
 class HitBoxController
 {
     /**
@@ -127,7 +47,7 @@ class HitBoxController
     /**
      * Property Access to current hitbox.
      */
-    public var currentBox(get,never):FlxSprite;
+	public var currentBox(get, never):HitBox;
 
     /**
      * Gets or sets the current hitbox width.
@@ -203,12 +123,12 @@ class HitBoxController
      */
     var _thickness:Int = 3;
 
-    public function new(char:Character,?type:HitBoxType = COLLISIONBOX, ?shape:Shape=RECTANGLE)
+	public function new(charSprite:Character, charBox:HitBox, ?type:HitBoxType = COLLISIONBOX, ?shape:Shape = RECTANGLE)
     {
-        _character = char;
+		_character = charSprite;
         _boxType = type;
         _boxShape = shape;
-        _currentBox = new HitBox();
+		_currentBox = charBox;
         _currentBox.type = _boxType;
         _currentBox.shape = _boxShape;
         _currentBox.lineThickness = _thickness;
@@ -296,7 +216,7 @@ class HitBoxController
         return _name;
     }
 
-    inline function get_currentBox():FlxSprite
+	inline function get_currentBox():HitBox
     {
         return _currentBox;
 
@@ -436,6 +356,5 @@ class HitBoxController
 
         var details = _boxes.get(_name);
         _currentBox.apply(details, _character);
-    }
-
+	}
 }
